@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>imapro - Islamic Content Studio</title>
+    
+    <!-- Favicon imapro -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23007AFF'/><circle cx='50' cy='30' r='9' fill='%23ffffff'/><rect x='41' y='47' width='18' height='33' rx='5' fill='%23ffffff'/></svg>">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Fontshare: Clash Display for Header -->
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Space Grotesk"', 'sans-serif'],
+                        clash: ['"Clash Display"', 'sans-serif'],
+                    },
+                    colors: {
+                        ios: {
+                            bg: '#F5F5F7',
+                            darkBg: '#0A0A0A',
+                            panel: '#ffffff',
+                            darkPanel: '#141414',
+                            blue: '#007AFF',
+                            text: '#1D1D1F',
+                            darkText: '#F5F5F7',
+                            border: '#E5E5EA',
+                            darkBorder: '#2C2C2E',
+                            input: '#F9F9FB',
+                            darkInput: '#1C1C1E'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            font-family: 'Space Grotesk', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+        
+        /* Akordion halus */
+        .accordion-content { 
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease-in-out, padding 0.3s ease; 
+            max-height: 0; 
+            opacity: 0; 
+            overflow: hidden; 
+        }
+        .accordion-content.open { 
+            max-height: 8000px; 
+            opacity: 1; 
+            overflow: visible; 
+        }
+        .rotate-180 { transform: rotate(180deg); }
+        
+        /* Kartu Kaca (Glass/Clean Panel) */
+        .glass-panel { 
+            border-radius: 1.5rem; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03), 0 1px 3px rgba(0,0,0,0.02); 
+            overflow: hidden; 
+            transition: all 0.3s ease;
+        }
+        .dark .glass-panel {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        
+        .ios-input {
+            border-radius: 0.875rem;
+            transition: all 0.2s ease;
+        }
+        .ios-input:focus {
+            border-color: #007AFF !important;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+        }
+        
+        .ios-btn-primary {
+            background-color: #007AFF;
+            color: white;
+            border-radius: 1rem;
+            font-weight: 600;
+            transition: transform 0.1s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+        .ios-btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+        .ios-btn-primary:hover { box-shadow: 0 4px 15px rgba(0, 122, 255, 0.3); }
+        
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #D1D1D6; border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+        .dark ::-webkit-scrollbar-thumb { background: #636366; border: 2px solid transparent; background-clip: content-box; }
+        
+        .toast-enter { opacity: 1 !important; transform: translateY(0) !important; }
+        #toast { backdrop-filter: blur(12px); background-color: rgba(28, 28, 30, 0.9); border-radius: 1rem; }
+
+        .setting-section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #8E8E93;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 1.25rem;
+            margin-top: 2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed #E5E5EA;
+        }
+        .dark .setting-section-title {
+            color: #98989D;
+            border-bottom-color: #38383A;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-10 px-4 relative pb-24 bg-ios-bg dark:bg-ios-darkBg text-ios-text dark:text-ios-darkText">
+    
+    <div id="toast" class="fixed top-6 right-4 text-white px-5 py-3 shadow-lg opacity-0 translate-y-[-20px] transition-all duration-300 z-50 pointer-events-none flex items-center gap-3">
+        <svg class="w-5 h-5 text-[#34C759]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+        <span id="toast-msg" class="font-medium text-sm font-sans">Success</span>
+    </div>
+
+    <!-- HEADER -->
+    <div class="w-full max-w-4xl text-center mb-8">
+        <h1 class="text-4xl md:text-5xl font-bold tracking-wide font-clash text-gray-900 dark:text-white mb-2">imapro</h1>
+        <p class="text-xs md:text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">Islamic Content Studio</p>
+    </div>
+
+    <!-- TAB BUTTONS -->
+    <div class="w-full max-w-4xl grid grid-cols-3 gap-2 mb-8 bg-[#E3E3E8] dark:bg-[#1C1C1E] p-1.5 rounded-2xl shadow-inner border border-transparent dark:border-[#2C2C2E]">
+        <button onclick="toggleTheme()" class="w-full flex items-center justify-center gap-2 px-3 py-3 text-sm font-semibold rounded-xl text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300">
+            <svg id="theme-icon-light" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            <svg id="theme-icon-dark" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+            <span class="hidden sm:inline">Gelap / Terang</span>
+            <span class="sm:hidden">Tema</span>
+        </button>
+        
+        <button id="btn-mode-a" onclick="switchMode('A')" class="w-full flex items-center justify-center gap-2 px-3 py-3 text-sm font-semibold rounded-xl text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+            <span class="hidden sm:inline">Mode A (Ide)</span>
+            <span class="sm:hidden">Ide</span>
+        </button>
+
+        <button id="btn-mode-b" onclick="switchMode('B')" class="w-full flex items-center justify-center gap-2 px-3 py-3 text-sm font-bold rounded-xl bg-white dark:bg-ios-darkPanel shadow-sm text-black dark:text-white transition-all duration-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+            <span class="hidden sm:inline">Mode B (Carousel)</span>
+            <span class="sm:hidden">Carousel</span>
+        </button>
+    </div>
+
+    <div class="w-full max-w-4xl space-y-4">
+        
+        <!-- KARTU 1: INPUT -->
+        <div class="glass-panel bg-ios-panel dark:bg-ios-darkPanel border border-transparent dark:border-ios-darkBorder">
+            <button onclick="toggleAccordion('input-content', 'input-icon')" class="w-full px-6 py-5 flex justify-between items-center hover:bg-gray-50/50 dark:hover:bg-[#1C1C1E]/50 transition-colors">
+                <span class="font-bold tracking-wide">1. KARTU INPUT</span>
+                <svg id="input-icon" class="w-5 h-5 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+            <div id="input-content" class="accordion-content px-6 py-0 border-t border-ios-border dark:border-ios-darkBorder">
+                <div class="py-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="relative">
+                        <textarea id="input-topic" rows="5" class="w-full p-4 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput outline-none resize-y placeholder-gray-400 dark:text-white" placeholder="Ketik topik, ide, atau paste artikel materi di sini..."></textarea>
+                        <button onclick="document.getElementById('input-topic').value=''" class="absolute top-3 right-3 text-gray-400 hover:text-red-500 p-1" title="Clear All"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+                    </div>
+                    <div class="relative">
+                        <textarea id="input-instructions" rows="5" class="w-full p-4 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput outline-none resize-y placeholder-gray-400 dark:text-white" placeholder="Ketik instruksi tambahan (opsional)..."></textarea>
+                        <button onclick="document.getElementById('input-instructions').value=''" class="absolute top-3 right-3 text-gray-400 hover:text-red-500 p-1" title="Clear All"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KARTU 2: SETTING -->
+        <div id="setting-card" class="glass-panel bg-ios-panel dark:bg-ios-darkPanel border border-transparent dark:border-ios-darkBorder" style="display: block;">
+            <button onclick="toggleAccordion('setting-content', 'setting-icon')" class="w-full px-6 py-5 flex justify-between items-center hover:bg-gray-50/50 dark:hover:bg-[#1C1C1E]/50 transition-colors">
+                <span class="font-bold tracking-wide">2. KARTU SETTING</span>
+                <svg id="setting-icon" class="w-5 h-5 text-gray-400 transition-transform rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+            <div id="setting-content" class="accordion-content open px-6 py-0 border-t border-ios-border dark:border-ios-darkBorder">
+                <div class="py-6">
+                    <!-- Actions -->
+                    <div class="flex justify-end gap-3 mb-2">
+                        <button onclick="resetSettings()" class="px-4 py-2 text-xs font-bold text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Reset</button>
+                        <button id="btn-auto-set" onclick="autoSetSettings()" class="px-4 py-2 text-xs font-bold text-white bg-[#007AFF] rounded-xl hover:bg-[#0056b3] transition-colors flex items-center gap-1 shadow-sm"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg> Auto-Set AI</button>
+                    </div>
+
+                    <!-- API KEY SECTION -->
+                    <div class="setting-section-title mt-0 text-blue-500 dark:text-blue-400">0. API Key (Wajib untuk AI Generate)</div>
+                    <div class="grid grid-cols-1 gap-5 text-sm mb-8">
+                        <div>
+                            <input type="password" id="gemini-api-key" placeholder="Masukkan Gemini API Key dari Google AI Studio..." class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Dapatkan API Key gratis di <a href="https://aistudio.google.com/" target="_blank" class="text-blue-500 hover:underline">Google AI Studio</a>. Key hanya disimpan lokal di browser Anda.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- SECTION 1: PENGATURAN UMUM -->
+                    <div class="setting-section-title">I. Pengaturan Umum & Copywriting</div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm mb-8">
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Jumlah Slide</label>
+                            <input type="number" id="set-slide-count" min="2" max="30" value="7" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" title="Minimal 2 slide (Hook + CTA)">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Aspect Ratio</label>
+                            <div class="flex gap-2">
+                                <select id="set-ratio" onchange="handleKustom(this)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                                    <option value="Auto-Set by AI">Auto-Set by AI</option>
+                                    <option value="KUSTOM">KUSTOM</option>
+                                    <option value="1:1">1:1</option>
+                                    <option value="3:4" selected>3:4</option>
+                                    <option value="4:5">4:5</option>
+                                    <option value="9:16">9:16</option>
+                                    <option value="16:9">16:9</option>
+                                </select>
+                                <input type="text" id="set-ratio-custom" class="hidden w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" placeholder="Ketik ratio...">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Copywriting Framework</label>
+                            <div class="flex gap-2">
+                                <select id="set-copywriting" onchange="handleKustom(this)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                                    <option value="Auto-Set by AI">Auto-Set by AI</option>
+                                    <option value="KUSTOM">KUSTOM</option>
+                                    <option value="Tanpa Framework">Tanpa Framework</option>
+                                    <option value="AIDA (Attention, Interest, Desire, Action)">AIDA (Attention, Interest, Desire, Action)</option>
+                                    <option value="PAS (Problem, Agitate, Solve)">PAS (Problem, Agitate, Solve)</option>
+                                    <option value="BAB (Before, After, Bridge)">BAB (Before, After, Bridge)</option>
+                                    <option value="4P (Picture, Promise, Prove, Push)">4P (Picture, Promise, Prove, Push)</option>
+                                    <option value="FAB (Features, Advantages, Benefits)">FAB (Features, Advantages, Benefits)</option>
+                                </select>
+                                <input type="text" id="set-copywriting-custom" class="hidden w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" placeholder="Ketik framework...">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Tipe Hook (Slide 1)</label>
+                            <div class="flex gap-2">
+                                <select id="set-hook" onchange="handleKustom(this)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                                    <option value="Auto-Set by AI">Auto-Set by AI</option>
+                                    <option value="KUSTOM">KUSTOM</option>
+                                    <option value="Shocking Statistic Hook">1. Shocking Statistic Hook</option>
+                                    <option value="Emotional Story Hook">2. Emotional Story Hook</option>
+                                    <option value="Provocative Question Hook">3. Provocative Question Hook</option>
+                                    <option value="Curiosity-Inducing Hook">4. Curiosity-Inducing Hook</option>
+                                    <option value="Solution-Oriented Hook">5. Solution-Oriented Hook</option>
+                                    <option value="Controversial Opinion Hook">6. Controversial Opinion Hook</option>
+                                    <option value="Exclusive Access Hook">7. Exclusive Access Hook</option>
+                                    <option value="How-To Guide Hook">8. How-To Guide Hook</option>
+                                    <option value="Curated List Hook">9. Curated List Hook</option>
+                                </select>
+                                <input type="text" id="set-hook-custom" class="hidden w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" placeholder="Ketik tipe hook custom...">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Gaya Bahasa</label>
+                            <div class="flex gap-2">
+                                <select id="set-language-style" onchange="handleKustom(this)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                                    <option value="Auto-Set by AI">Auto-Set by AI</option>
+                                    <option value="KUSTOM">KUSTOM</option>
+                                    <option value="Feynman Muslim (Edukasi Sederhana & Islami)" selected>Feynman Muslim (Edukasi Sederhana)</option>
+                                    <option value="Gen Z / Jaksel (Gaul, Santai, Kekinian)">Gen Z / Jaksel (Gaul, Santai, Kekinian)</option>
+                                    <option value="Formal & Akademis">Formal & Akademis</option>
+                                    <option value="Profesional & Bisnis">Profesional & Bisnis</option>
+                                    <option value="Storytelling Emosional">Storytelling Emosional</option>
+                                    <option value="To the Point / Lugas">To the Point / Lugas</option>
+                                </select>
+                                <input type="text" id="set-language-style-custom" class="hidden w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" placeholder="Ketik gaya bahasa...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: VISUAL & ART STYLE -->
+                    <div class="setting-section-title">II. Visual & Art Style</div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm mb-8">
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Gaya Seni / Art Style</label>
+                            <div class="flex gap-2">
+                                <select id="set-style" onchange="handleKustom(this)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none"></select>
+                                <input type="text" id="set-style-custom" class="hidden w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" placeholder="Ketik gaya...">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Palet Warna (Color DNA)</label>
+                            <div class="flex gap-2">
+                                <select id="set-palette" onchange="handleKustom(this)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                                    <!-- Options populated by JS -->
+                                </select>
+                                <input type="text" id="set-palette-custom" class="hidden w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" placeholder="Ketik palet warna kustom...">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Komposisi (Teks : Visual)</label>
+                            <div class="flex gap-2">
+                                <select id="set-composition" onchange="handleKustom(this)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                                    <option value="Auto-Set by AI">Auto-Set by AI</option>
+                                    <option value="KUSTOM">KUSTOM</option>
+                                    <option value="SEIMBANG (50:50)">SEIMBANG (50:50)</option>
+                                    <option value="TEKS DOMINAN (60/40)">TEKS DOMINAN (60/40)</option>
+                                    <option value="VISUAL DOMINAN (40/60)">VISUAL DOMINAN (40/60)</option>
+                                    <option value="MINIMALIS TEKS (30/70)">MINIMALIS TEKS (30/70)</option>
+                                </select>
+                                <input type="text" id="set-composition-custom" class="hidden w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" placeholder="Ketik komposisi...">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Karakter Utama</label>
+                            <div class="flex gap-2">
+                                <select id="set-character" onchange="handleCharacterChange(this)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                                    <option value="Auto-Set by AI">Auto-Set by AI</option>
+                                    <option value="KUSTOM">KUSTOM</option>
+                                    <option value="Pria Dewasa">Pria Dewasa</option>
+                                    <option value="Wanita">Wanita</option>
+                                    <option value="Pasutri">Pasutri</option>
+                                    <option value="Anak Laki-laki">Anak Laki-laki</option>
+                                    <option value="Anak Perempuan">Anak Perempuan</option>
+                                    <option value="Tanpa Karakter">Tanpa Karakter</option>
+                                </select>
+                                <input type="text" id="set-character-custom" class="hidden w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" placeholder="Ketik karakter...">
+                            </div>
+                        </div>
+                        
+                        <div id="character-details-container" class="md:col-span-2 hidden bg-gray-50 dark:bg-[#1C1C1E] p-5 rounded-2xl border border-gray-100 dark:border-ios-darkBorder shadow-sm">
+                            <p class="text-xs text-red-500 dark:text-red-400 font-bold mb-4 tracking-wide">*ATURAN FACELESS & NO EYES MUTLAK BERLAKU.</p>
+                            <div id="dynamic-char-fields" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- Injected dynamically -->
+                            </div>
+                        </div>
+                        
+                        <div class="md:col-span-2">
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Negative Prompt (Mencegah Objek Muncul)</label>
+                            <div class="relative">
+                                <textarea id="set-negative-prompt" rows="3" placeholder="Contoh: bad anatomy, ugly, extra fingers..." class="w-full p-4 pr-10 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput outline-none resize-y dark:text-white">APA SAJA YANG BERKAITAN DENGAN MATA, BAIK ITU TITIK MATA, GARIS MATA, EKSPRESI MATA, BAIK ITU PADA MANUSIA, PADA HEWAN, PADA BINATANG, PADA BURUNG, PADA GAJAH, PADA UNTA, PADA BONEKA, PADA BONEKA BERUANG, PADA PATUNG, DLL</textarea>
+                                <button onclick="document.getElementById('set-negative-prompt').value=''" class="absolute top-3 right-3 text-gray-400 hover:text-red-500 p-1" title="Clear All"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 3: TIPOGRAFI HEADER -->
+                    <div class="setting-section-title">III. Tipografi Header (Judul)</div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm mb-8">
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Font Header</label>
+                            <div class="flex gap-2">
+                                <select id="set-font-header" onchange="handleKustom(this)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none"></select>
+                                <input type="text" id="set-font-header-custom" class="hidden w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" placeholder="Ketik font...">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Efek Font Header</label>
+                            <div class="flex gap-2">
+                                <select id="set-texteffect-header" onchange="handleKustom(this)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                                    <option value="Auto-Set by AI">Auto-Set by AI</option>
+                                    <option value="KUSTOM">KUSTOM</option>
+                                    <option value="FLAT (BAWAAN FONT)">FLAT (BAWAAN FONT)</option>
+                                    <option value="3D EMBOSSED (TIMBUL)">3D EMBOSSED (TIMBUL)</option>
+                                    <option value="DEBOSSED (TENGGELAM)">DEBOSSED (TENGGELAM)</option>
+                                    <option value="NEON GLOW (MENYALA)">NEON GLOW (MENYALA)</option>
+                                    <option value="METALLIC FOIL (EMAS/ PERAK)">METALLIC FOIL (EMAS/ PERAK)</option>
+                                    <option value="CHALK/ TEXTURAL (KAPUR/ KASAR)">CHALK/ TEXTURAL (KAPUR/ KASAR)</option>
+                                    <option value="WATERCOLOR BLEND (MENYATU AIR)">WATERCOLOR BLEND (MENYATU AIR)</option>
+                                </select>
+                                <input type="text" id="set-texteffect-header-custom" class="hidden w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" placeholder="Ketik efek...">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Ukuran Header (PT)</label>
+                            <input type="number" id="set-pt-header" placeholder="Auto-Set atau angka (cth: 60)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                        </div>
+                    </div>
+
+                    <!-- SECTION 4: TIPOGRAFI BODY -->
+                    <div class="setting-section-title">IV. Tipografi Body (Teks Utama)</div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm mb-8">
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Font Body</label>
+                            <div class="flex gap-2">
+                                <select id="set-font-body" onchange="handleKustom(this)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none"></select>
+                                <input type="text" id="set-font-body-custom" class="hidden w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" placeholder="Ketik font...">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Efek Font Body</label>
+                            <div class="flex gap-2">
+                                <select id="set-texteffect-body" onchange="handleKustom(this)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                                    <option value="Auto-Set by AI">Auto-Set by AI</option>
+                                    <option value="KUSTOM">KUSTOM</option>
+                                    <option value="FLAT (BAWAAN FONT)">FLAT (BAWAAN FONT)</option>
+                                    <option value="3D EMBOSSED (TIMBUL)">3D EMBOSSED (TIMBUL)</option>
+                                    <option value="DEBOSSED (TENGGELAM)">DEBOSSED (TENGGELAM)</option>
+                                </select>
+                                <input type="text" id="set-texteffect-body-custom" class="hidden w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" placeholder="Ketik efek...">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Ukuran Body (PT)</label>
+                            <input type="number" id="set-pt-body" placeholder="Auto-Set atau angka (cth: 40)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Format Body Text</label>
+                            <div class="flex gap-2">
+                                <select id="set-bodyformat" onchange="handleKustom(this)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                                    <option value="Auto-Set by AI">Auto-Set by AI</option>
+                                    <option value="KUSTOM">KUSTOM</option>
+                                    <option value="DENGAN POINT-POINT">DENGAN POINT-POINT</option>
+                                    <option value="TANPA POINT-POINT">TANPA POINT-POINT</option>
+                                </select>
+                                <input type="text" id="set-bodyformat-custom" class="hidden w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" placeholder="Ketik format...">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Rata Teks (Alignment)</label>
+                            <div class="flex gap-2">
+                                <select id="set-alignment" onchange="handleKustom(this)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                                    <option value="Auto-Set by AI (SEEMLESS)">Auto-Set by AI (DINAMIS/ SEEMLESS)</option>
+                                    <option value="KUSTOM">KUSTOM</option>
+                                    <option value="RATA KIRI">RATA KIRI</option>
+                                    <option value="RATA TENGAH">RATA TENGAH</option>
+                                    <option value="RATA KANAN">RATA KANAN</option>
+                                </select>
+                                <input type="text" id="set-alignment-custom" class="hidden w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" placeholder="Ketik alignment...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 5: FOOTER & WATERMARK -->
+                    <div class="setting-section-title">V. Footer & Watermark</div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Bentuk Patch Footer</label>
+                            <div class="flex gap-2">
+                                <select id="set-patch-footer" onchange="handleKustom(this)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                                    <option value="Auto-Set by AI">Auto-Set by AI</option>
+                                    <option value="KUSTOM">KUSTOM</option>
+                                    <option value="Tanpa Patch (Teks Transparan)">Tanpa Patch (Teks Transparan)</option>
+                                    <option value="Pill Hollow Capsule">Pill Hollow Capsule</option>
+                                    <option value="Kotak Minimalis">Kotak Minimalis</option>
+                                    <option value="Rounded Rectangle">Rounded Rectangle</option>
+                                    <option value="Pita/ Ribbon">Pita/ Ribbon</option>
+                                </select>
+                                <input type="text" id="set-patch-footer-custom" class="hidden w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" placeholder="Ketik patch footer custom...">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Ukuran Footer (PT)</label>
+                            <input type="number" id="set-pt-footer" placeholder="Auto-Set atau angka (cth: 20)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-gray-700 dark:text-gray-300 font-bold mb-2">Watermark / Branding</label>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <input type="text" id="set-watermark-logos" placeholder="Logo (cth: IG, Threads)" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none" value="Instagram, Threads">
+                                <input type="text" id="set-watermark-username" placeholder="@username" class="w-full p-3 ios-input border border-ios-border dark:border-ios-darkBorder bg-ios-input dark:bg-ios-darkInput dark:text-white outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- GENERATE BUTTON -->
+        <button onclick="handleGenerate()" class="w-full py-4 mt-2 mb-2 ios-btn-primary flex justify-center items-center gap-3 text-lg font-bold tracking-wide shadow-md">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            GENERATE PROMPT
+        </button>
+
+        <!-- KARTU 3: OUTPUT -->
+        <div class="glass-panel bg-ios-panel dark:bg-ios-darkPanel border border-transparent dark:border-ios-darkBorder">
+            <button onclick="toggleAccordion('output-wrapper', 'output-icon')" class="w-full px-6 py-5 flex justify-between items-center hover:bg-gray-50/50 dark:hover:bg-[#1C1C1E]/50 transition-colors">
+                <span class="font-bold tracking-wide">3. KARTU OUTPUT</span>
+                <svg id="output-icon" class="w-5 h-5 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+            <div id="output-wrapper" class="accordion-content px-6 py-0 border-t border-ios-border dark:border-ios-darkBorder">
+                <div class="py-6">
+                    <div class="flex justify-end gap-3 mb-4">
+                        <button onclick="copyAllBlocks()" class="px-4 py-2 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors">Copy All</button>
+                        <button onclick="saveAllBlocks()" class="px-4 py-2 text-xs font-bold text-white bg-[#34C759] rounded-xl hover:bg-green-600 transition-colors">Save All Group</button>
+                    </div>
+                    <div id="output-container" class="space-y-4">
+                        <p class="text-sm text-gray-400 text-center py-8 font-medium">Hasil generate akan muncul di sini.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KARTU 4: SAVED -->
+        <div class="glass-panel bg-ios-panel dark:bg-ios-darkPanel border border-transparent dark:border-ios-darkBorder">
+            <button onclick="toggleAccordion('saved-wrapper', 'saved-icon')" class="w-full px-6 py-5 flex justify-between items-center hover:bg-gray-50/50 dark:hover:bg-[#1C1C1E]/50 transition-colors">
+                <span class="font-bold tracking-wide">4. KARTU SAVED</span>
+                <svg id="saved-icon" class="w-5 h-5 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+            <div id="saved-wrapper" class="accordion-content px-6 py-0 border-t border-ios-border dark:border-ios-darkBorder">
+                <div class="py-6">
+                    <div class="flex border-b border-gray-100 dark:border-ios-darkBorder mb-6">
+                        <button id="tab-saved-a" onclick="switchSavedTab('A')" class="px-6 py-3 text-sm font-bold border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors">Mode A (Ideas)</button>
+                        <button id="tab-saved-b" onclick="switchSavedTab('B')" class="px-6 py-3 text-sm font-bold border-b-2 border-[#007AFF] text-[#007AFF] transition-colors">Mode B (Carousel)</button>
+                    </div>
+                    
+                    <div id="saved-container" class="space-y-5"></div>
+
+                    <div class="mt-8 pt-6 border-t border-gray-100 dark:border-ios-darkBorder flex justify-between items-center bg-gray-50/50 dark:bg-[#1A1A1C] -mx-6 -mb-6 px-6 py-5 rounded-b-3xl">
+                        <div>
+                            <h4 class="text-sm font-bold">Data Management</h4>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Ekspor atau impor data tersimpan (JSON).</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <label class="cursor-pointer px-4 py-2.5 text-xs font-bold text-gray-700 dark:text-gray-300 bg-white dark:bg-[#2C2C2E] border border-gray-200 dark:border-[#3A3A3C] rounded-xl shadow-sm hover:bg-gray-50 dark:hover:bg-[#3A3A3C] transition-colors">
+                                Import JSON
+                                <input type="file" accept=".json" class="hidden" onchange="importData(this)">
+                            </label>
+                            <button onclick="exportData()" class="px-4 py-2.5 text-xs font-bold text-gray-700 dark:text-gray-300 bg-white dark:bg-[#2C2C2E] border border-gray-200 dark:border-[#3A3A3C] rounded-xl shadow-sm hover:bg-gray-50 dark:hover:bg-[#3A3A3C] transition-colors">Export JSON</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN JAVASCRIPT LOGIC -->
+    <script>
+        const styleArtsList = [
+            "Auto-Set by AI", "KUSTOM",
+            "1. GAYA 1 / ImaKnit / Premium Knit & Crochet 3D",
+            "2. GAYA 2 / ImaWool / Premium 3D Wool Sculpture Art",
+            "3. GAYA 3 / ImaWaru / Premium Needle Felting 3D",
+            "4. GAYA 4 / ImaPlush / Premium 3D Plush Toy Diorama",
+            "5. GAYA 5 / ImaFlannel / Premium Stuffed Felt Art Diorama",
+            "6. GAYA 6 / ImaQupa / Premium Quilted Patchwork 3D",
+            "7. GAYA 7 / ImaStitch / Premium 3D Hand Embroidery Art",
+            "8. GAYA 8 / ImaWeave / Premium Woven Tapestry Art",
+            "9. GAYA 9 / ImaMacra / Premium Handcrafted Macrame Fiber Art",
+            "10. GAYA 10 / ImaFab / Premium Mixed Fabric Collage Art",
+            "11. GAYA 11 / ImaTile / Premium 3D Textile Storybook Art",
+            "12. GAYA 12 / ImaCraft / Premium 3D Papercraft Diorama",
+            "13. GAYA 13 / ImaPaper / Premium 3D Paper Diorama Art",
+            "14. GAYA 14 / ImaOri / 3D Origami Paper Art Diorama",
+            "15. GAYA 15 / ImaQuill / Premium 3D Paper Quilling Art Diorama",
+            "16. GAYA 16 / ImaPaper / Premium Layered Papercut 3D Diorama",
+            "17. GAYA 17 / ImaKiri / Premium 3D Kirigami Paper Cut Art",
+            "18. GAYA 18 / ImaShadow / Premium Paper Shadow Box 3D",
+            "19. GAYA 19 / ImaSculpt / Premium 3D Paper Sculpture Art",
+            "20. GAYA 20 / ImaCut / Premium Handmade Cut Paper Collage",
+            "21. GAYA 21 / ImaCard / Premium Handmade Cardboard Craft 3D",
+            "22. GAYA 22 / ImaKids / Premium Children's Book Illustration",
+            "23. GAYA 23 / ImaCozy / Premium Cozy Storybook Illustration",
+            "24. GAYA 24 / ImaCottage / Premium Cottagecore Storybook Illustration",
+            "25. GAYA 25 / ImaPencil / Premium Soft Pencil Storybook Illustration",
+            "26. GAYA 26 / ImaAqua / Premium Watercolor Storybook Illustration",
+            "27. GAYA 27 / ImaStory / Whimsical Watercolor Storybook Illustration",
+            "28. GAYA 28 / ImaWhimsi / Ink & Watercolor Whimsical Doodle",
+            "29. GAYA 29 / ImaWhim / Premium Whimsical Storybook Illustration",
+            "30. GAYA 30 / ImaTale / Premium Enchanted Fairytale Storybook Art",
+            "31. GAYA 31 / ImaVinta / Premium Vintage Storybook Illustration",
+            "32. GAYA 32 / ImaScandi / Premium Scandinavian Folk Storybook Art",
+            "33. GAYA 33 / ImaWimmel / Wimmelbilderbuch (Teeming Picture Book)",
+            "34. GAYA 34 / ImaEdito / Premium Editorial Storybook Illustration",
+            "35. GAYA 35 / ImaOil / Premium Impasto Oil Painting",
+            "36. GAYA 36 / ImaAcryl / Premium Expressive Acrylic Painting",
+            "37. GAYA 37 / ImaGouache / Premium Opaque Gouache Painting",
+            "38. GAYA 38 / ImaWaco / Watercolor & Ink Illustration",
+            "39. GAYA 39 / ImaColor / Premium Colored Pencil Illustration",
+            "40. GAYA 40 / ImaLine / Intricate Black & White Line Art Illustration",
+            "41. GAYA 41 / ImaChalk / Vintage Chalkboard Typography & Sketch",
+            "42. GAYA 42 / ImaFlato / Modern Flat Vector Illustration",
+            "43. GAYA 43 / ImaAvantAsian / Avant-Garde Geometric Asian Illustration",
+            "44. GAYA 44 / ImaNoto / Notion Minimal Monochrome Illustration",
+            "45. GAYA 45 / ImaPop / Bold Pop Art Illustration",
+            "46. GAYA 46 / ImaGraf / Risograph Vintage Graphic Print",
+            "47. GAYA 47 / ImaMix / Mixed Media Experimental Collage",
+            "48. GAYA 48 / ImaGeru / Grunge Streetwear Photocopy Collage",
+            "49. GAYA 49 / ImaGraff / Urban Street Graffiti Art",
+            "50. GAYA 50 / ImaStudy / Studygram Digital Journaling & Scrapbook",
+            "51. GAYA 51 / ImaDenim / Hand-Drawn Sketchnote & Visual Journaling",
+            "52. GAYA 52 / ImaSketch / Doodle Journal Notebook Illustration",
+            "53. GAYA 53 / ImaKomi / Comic Studio (High-Fidelity Islamic Comic)",
+            "54. GAYA 54 / ImaWebo / Premium Webtoon Comic Illustration",
+            "55. GAYA 55 / ImaDecora / Retro Psychedelic Anime Pop Illustration",
+            "56. GAYA 56 / ImaWood / Minimalist Vintage Japanese Woodcut Print",
+            "57. GAYA 57 / ImaHoku / Hokusai-inspired Ukiyo-e Sci-Fi",
+            "58. GAYA 58 / ImaFinlay / Vintage Sci-Fi Stipple Ink Illustration",
+            "59. GAYA 59 / ImaPixar / Pixar Inspired 3D Animation",
+            "60. GAYA 60 / ImaGame / Stylized Game Art Illustration",
+            "61. GAYA 61 / ImaVoxel / Isometric 3D Voxel Art Diorama",
+            "62. GAYA 62 / ImaSand / Premium Sand Sculpture & Art Diorama 3D"
+        ];
+        
+        const fontDNAList = [
+            "Auto-Set by AI", "KUSTOM", "FONT 1. Friendly Rounded Handwritten", "FONT 2. Soft Brush Handwriting", "FONT 3. Modern Editorial Serif",
+            "FONT 4. Humanist Sans", "FONT 5. Geometric Sans", "FONT 6. Rounded Sans", "FONT 7. Storybook Typography", "FONT 8. Notebook Handwriting",
+            "FONT 9. Premium Calligraphy", "FONT 10. Modern Script", "FONT 11. Vintage Sign Painting", "FONT 12. Chalkboard", "FONT 13. Pencil Sketch",
+            "FONT 14. Ink Pen", "FONT 15. Comic Friendly", "FONT 16. Children's Book", "FONT 17. Scandinavian Minimal", "FONT 18. Japanese Lifestyle",
+            "FONT 19. Luxury Magazine", "FONT 20. Cozy Journal", "FONT 21. Bold Condensed Display", "FONT 22. Elegant Slab Serif", "FONT 23. Minimal Monospace",
+            "FONT 24. Art Deco Display", "FONT 25. Retro Groovy", "FONT 26. Pixel Retro Gaming", "FONT 27. Futuristic Tech Display", "FONT 28. Blackletter Gothic",
+            "FONT 29. Elegant Art Nouveau", "FONT 30. Luxury Signature Script", "FONT 31. Brush Street Typography"
+        ];
+
+        const hookDetails = {
+            "Shocking Statistic Hook": "Data/Statistik mengejutkan -> Kaitkan ke masalah personal audiens -> Pemicu penasaran.",
+            "Emotional Story Hook": "Momen emosional (gagal/takut/down) -> Cerita manusiawi -> Harapan/Trigger penasaran.",
+            "Provocative Question Hook": "Keyakinan umum/Klise -> Pertanyaan tajam/berani -> Urgensi untuk mikir ulang.",
+            "Curiosity-Inducing Hook": "Teaser rahasia/kesalahan -> Tahan jawaban -> Janji spill di akhir.",
+            "Solution-Oriented Hook": "Masalah spesifik -> Solusi praktis -> Janji hasil nyata.",
+            "Controversial Opinion Hook": "Norma sosial/keyakinan umum -> Balik sudut pandang -> Nada tegas/Pancing diskusi.",
+            "Exclusive Access Hook": "Akses orang dalam/rahasia -> Kelangkaan -> Urgensi.",
+            "How-To Guide Hook": "Janji hasil spesifik -> Trik mudah -> Urgensi/Kelebihan.",
+            "Curated List Hook": "Janji daftar terbaik -> Nilai tambah (saving/time-saving) -> Ajak lanjut."
+        };
+
+        const colorPalettesDetails = {
+            "Auto-Set by AI": "AI Selection based on Topic",
+            "KUSTOM": "Kustom Palette",
+            "[GHIBLI]": "DNA: Nature, Soft, Organic. CORE: Sage Green, Forest Green, Sky Blue, Warm Cream, Wood Brown. ACCENT: Sunflower Yellow, Terracotta. MOOD: Peaceful, nostalgic.",
+            "[MAKOTO SHINKAI]": "DNA: Sky, Light, Atmospheric. CORE: Deep Blue, Azure, Cyan, Cloud White. ACCENT: Sunset Orange, Pink, Magenta, Purple Glow. MOOD: Dreamy, cinematic.",
+            "[WES ANDERSON]": "DNA: Pastel, Vintage, Symmetry. CORE: Mustard, Dusty Pink, Mint, Teal, Cream. ACCENT: Coral, Burnt Orange, Olive. MOOD: Quirky, elegant.",
+            "[PIXAR]": "DNA: Bright, Happy. CORE: Blue, Red, Yellow, Green, Orange. ACCENT: White, Light Gray. MOOD: Fun, optimistic.",
+            "[DISNEY CLASSIC]": "DNA: Fairytale, Warm. CORE: Royal Blue, Gold, Red, Cream. ACCENT: Purple, Pink, Emerald. MOOD: Magical adventure.",
+            "[FROZEN]": "DNA: Ice, Crystal, Winter. CORE: Ice Blue, White, Silver, Light Cyan. ACCENT: Lavender, Soft Purple. MOOD: Cold, royal, magical.",
+            "[DREAMWORKS]": "DNA: Vibrant, Adventure. CORE: Blue, Orange, Red, Green. ACCENT: Purple, Gold. MOOD: Epic animation.",
+            "[LAIKA]": "DNA: Earthy, Handmade. CORE: Brown, Olive, Beige, Dark Green. ACCENT: Rust, Muted Orange. MOOD: Vintage, handcrafted.",
+            "[CARTOON SALOON]": "DNA: Watercolor, Celtic. CORE: Forest Green, Olive, Cream, Sky Blue. ACCENT: Gold, Orange. MOOD: Traditional illustration.",
+            "[ARCANE]": "DNA: Dark, Luxury, Neon. CORE: Emerald, Deep Navy, Charcoal, Gold. ACCENT: Magenta, Electric Blue, Purple. MOOD: Premium cinematic.",
+            "[SPIDER-VERSE]": "DNA: Comic, Pop Art. CORE: Cyan, Magenta, Purple, Black. ACCENT: Yellow, Red, Blue. MOOD: Dynamic, energetic.",
+            "[GENSHIN IMPACT]": "DNA: Fantasy, Anime. CORE: Sky Blue, White, Green, Cream. ACCENT: Gold, Pink, Purple. MOOD: Fantasy adventure.",
+            "[HONKAI STAR RAIL]": "DNA: Sci-fi, Luxury, Neon. CORE: Purple, Blue, Silver, Black. ACCENT: Cyan, Magenta, Gold. MOOD: Future fantasy.",
+            "[BREATH OF THE WILD]": "DNA: Nature, Freedom. CORE: Grass Green, Sky Blue, Cream, Brown. ACCENT: Gold, Orange. MOOD: Open world serenity.",
+            "[TEARS OF THE KINGDOM]": "DNA: Ancient, Sacred, Sky. CORE: Emerald, Gold, Blue, White. ACCENT: Turquoise, Bronze. MOOD: Divine fantasy.",
+            "[FINAL FANTASY]": "DNA: Elegant, Crystal. CORE: White, Blue, Silver, Black. ACCENT: Purple, Gold. MOOD: Epic JRPG.",
+            "[ELDEN RING]": "DNA: Dark Fantasy. CORE: Olive, Dark Gold, Brown, Black. ACCENT: Ash Gray. MOOD: Ancient kingdom.",
+            "[DARK SOULS]": "DNA: Ruins, Ash. CORE: Gray, Black, Brown. ACCENT: Dark Gold. MOOD: Hopeless fantasy.",
+            "[BLOODBORNE]": "DNA: Victorian, Gothic. CORE: Black, Dark Red, Brown, Gray. ACCENT: Wine Red. MOOD: Dark horror.",
+            "[GHOST OF TSUSHIMA]": "DNA: Samurai, Autumn. CORE: Gold, Crimson, Dark Green, Fog Blue. ACCENT: Orange, Brown. MOOD: Heroic Japan.",
+            "[JOURNEY]": "DNA: Minimal, Spiritual. CORE: Sand, Cream, Orange, Blue. ACCENT: Gold. MOOD: Meditative.",
+            "[MONUMENT VALLEY]": "DNA: Minimal, Geometry. CORE: Pastel Pink, Mint, Peach, Sky Blue. ACCENT: Lavender. MOOD: Architectural minimalism.",
+            "[ANIMAL CROSSING]": "DNA: Cozy, Pastel. CORE: Mint, Cream, Baby Blue, Light Green. ACCENT: Peach, Yellow. MOOD: Comfort.",
+            "[CHRISTOPHER NOLAN]": "DNA: Realistic, Cold. CORE: Steel Blue, Slate Gray, Black. ACCENT: Orange, Amber. MOOD: Cinematic realism.",
+            "[DENIS VILLENEUVE]": "DNA: Minimal, Sci-fi. CORE: Sand, Beige, Gray, Black. ACCENT: Orange, Gold. MOOD: Modern epic.",
+            "[BLADE RUNNER 2049]": "DNA: Cyberpunk, Neon. CORE: Orange, Black, Gray. ACCENT: Cyan, Magenta. MOOD: Future dystopia.",
+            "[DUNE]": "DNA: Desert, Monumental. CORE: Sand, Bronze, Brown, Cream. ACCENT: Black. MOOD: Ancient empire.",
+            "[INTERSTELLAR]": "DNA: Space, Silence. CORE: Navy, Black, White, Gray. ACCENT: Warm Sunlight. MOOD: Cosmic realism.",
+            "[HARRY POTTER]": "DNA: Magic, Candlelight. CORE: Brown, Gold, Dark Green. ACCENT: Burgundy. MOOD: Wizard academy.",
+            "[LORD OF THE RINGS]": "DNA: Forest, Kingdom. CORE: Forest Green, Gold, Brown, Gray. ACCENT: White. MOOD: Epic medieval.",
+            "[AMELIE]": "DNA: French Vintage. CORE: Green, Red, Brown, Cream. ACCENT: Gold. MOOD: Romantic nostalgia.",
+            "[GRAND BUDAPEST HOTEL]": "DNA: Luxury, Pink. CORE: Pink, Purple, Cream. ACCENT: Gold, Mustard. MOOD: Elegant retro.",
+            "[CLAUDE MONET]": "DNA: Pastel, Lavender, Sky Blue, Mint, Cream",
+            "[VAN GOGH]": "DNA: Ultramarine, Sunflower Yellow, Orange, Green",
+            "[HOKUSAI]": "DNA: Indigo, White, Gray, Blue",
+            "[GUSTAV KLIMT]": "DNA: Gold, Black, Brown, Emerald",
+            "[ALPHONSE MUCHA]": "DNA: Sage, Beige, Olive, Gold, Rose",
+            "[MATISSE]": "DNA: Primary Colors, Flat, Bold",
+            "[WILLIAM MORRIS]": "DNA: Olive, Forest, Burgundy, Cream",
+            "[SCANDINAVIAN]": "DNA: White, Oak, Light Gray, Sage",
+            "[JAPANDI]": "DNA: Beige, Warm Wood, Charcoal, Olive",
+            "[MUJI]": "DNA: Warm Cream, Linen, Wood, Gray",
+            "[APPLE]": "DNA: White, Silver, Graphite, Black",
+            "[NOTION]": "DNA: White, Gray, Black",
+            "[FIGMA]": "DNA: Purple, Blue, Green, Orange, Pink",
+            "[VAPORWAVE]": "DNA: Pink, Purple, Cyan, Blue",
+            "[SYNTHWAVE]": "DNA: Purple, Magenta, Orange, Blue",
+            "[RETROWAVE]": "DNA: Hot Pink, Neon Blue, Orange",
+            "[MEMPHIS]": "DNA: Yellow, Red, Blue, Green, Black",
+            "[BAUHAUS]": "DNA: Red, Blue, Yellow, White, Black",
+            "[SWISS]": "DNA: White, Black, Red",
+            "[RISOGRAPH]": "DNA: Muted Pink, Muted Blue, Mustard, Forest",
+            "[KODAK PORTRA]": "DNA: Warm Skin, Cream, Brown, Soft Green",
+            "[FUJI PRO 400H]": "DNA: Mint, Cream, Soft Green, Pastel Pink",
+            "[GOLDEN HOUR]": "DNA: Amber, Orange, Gold, Cream",
+            "[BLUE HOUR]": "DNA: Deep Blue, Indigo, Cyan",
+            "[SAKURA SPRING]": "DNA: Blush Pink, Cream, Mint",
+            "[AUTUMN FOREST]": "DNA: Ochre, Rust, Brown, Olive",
+            "[TROPICAL BEACH]": "DNA: Turquoise, Sand, White, Blue",
+            "[LAVENDER FIELD]": "DNA: Lavender, Purple, Green",
+            "[NORDIC WINTER]": "DNA: White, Ice Blue, Gray",
+            "[DESERT SUNSET]": "DNA: Terracotta, Sand, Orange, Brown",
+            "[RAINY FOREST]": "DNA: Emerald, Dark Green, Gray",
+            "[MOUNTAIN DAWN]": "DNA: Sky Blue, Lavender, Cream",
+            "[KYOTO ANIMATION]": "DNA: Pastel, Sky Blue, Cream, Pink",
+            "[UFOTABLE]": "DNA: Black, Blue, Orange, Gold",
+            "[MAPPA]": "DNA: Deep Blue, Black, Red",
+            "[WIT STUDIO]": "DNA: Blue, White, Brown",
+            "[TRIGGER]": "DNA: Neon Yellow, Red, Blue",
+            "[CLOVERWORKS]": "DNA: Soft Pink, Cream, Sky Blue",
+            "[VIOLET EVERGARDEN]": "DNA: Gold, Ivory, Blue, Purple",
+            "[YOUR NAME]": "DNA: Blue, Orange, Pink",
+            "[WEATHERING WITH YOU]": "DNA: Blue, Gray, Cyan",
+            "[SUZUME]": "DNA: Orange, Blue, Gold"
+        };
+
+        let currentMode = 'B'; 
+        let currentSavedTab = 'B'; 
+        let savedData = JSON.parse(localStorage.getItem('imapro_saved')) || { A: [], B: [] };
+        let currentOutputBlocks = []; 
+        let currentTopicTemp = ""; 
+
+        window.onload = () => {
+            populateSelect('set-style', styleArtsList);
+            populateSelect('set-font-header', fontDNAList);
+            populateSelect('set-font-body', fontDNAList);
+            
+            const palSelect = document.getElementById('set-palette');
+            for(const p in colorPalettesDetails) {
+                const opt = document.createElement('option');
+                opt.value = p;
+                opt.textContent = p;
+                palSelect.appendChild(opt);
+            }
+
+            // Restore API Key
+            const savedKey = localStorage.getItem('imapro_gemini_key');
+            if(savedKey) {
+                document.getElementById('gemini-api-key').value = savedKey;
+            }
+            
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+
+            renderSaved();
+            switchMode('B'); // Force UI match Mode B on load
+        };
+
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        }
+
+        function populateSelect(id, list) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.innerHTML = list.map(item => `<option value="${item}">${item}</option>`).join('');
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            const btnA = document.getElementById('btn-mode-a');
+            const btnB = document.getElementById('btn-mode-b');
+            const settingCard = document.getElementById('setting-card');
+
+            const activeClass = 'w-full flex items-center justify-center gap-2 px-3 py-3 text-sm font-bold rounded-xl bg-white dark:bg-ios-darkPanel shadow-sm text-black dark:text-white transition-all duration-300';
+            const inactiveClass = 'w-full flex items-center justify-center gap-2 px-3 py-3 text-sm font-semibold rounded-xl text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300';
+
+            if (mode === 'A') {
+                btnA.className = activeClass;
+                btnB.className = inactiveClass;
+                if (settingCard) settingCard.style.display = 'none';
+            } else {
+                btnA.className = inactiveClass;
+                btnB.className = activeClass;
+                if (settingCard) settingCard.style.display = 'block';
+            }
+        }
+
+        function toggleAccordion(id, iconId) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById(iconId);
+            if (!content || !icon) return;
+            
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.classList.remove('rotate-180');
+            } else {
+                content.classList.add('open');
+                icon.classList.add('rotate-180');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            if(!toast) return;
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.add('toast-enter');
+            setTimeout(() => {
+                toast.classList.remove('toast-enter');
+            }, 3000);
+        }
+
+        function handleKustom(selectEl) {
+            const customInput = document.getElementById(selectEl.id + '-custom');
+            if (!customInput) return;
+            if (selectEl.value === 'KUSTOM') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+            }
+        }
+
+        function handleCharacterChange(selectEl) {
+            handleKustom(selectEl);
+            const val = selectEl.value;
+            const container = document.getElementById('character-details-container');
+            const fields = document.getElementById('dynamic-char-fields');
+            if (!container || !fields) return;
+
+            if (val === 'Auto-Set by AI' || val === 'KUSTOM' || val === 'Tanpa Karakter') {
+                container.classList.add('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            let html = `
+                <div><label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-2">A. Wajah</label>
+                <select id="char-face" class="w-full p-2 text-sm border border-gray-200 dark:border-ios-darkBorder ios-input dark:bg-ios-darkInput dark:text-white outline-none" onchange="checkCharCustom(this)"><option value="Normal (Proporsional)">Normal (Proporsional)</option><option value="Chibi (Cute)">Chibi (Cute)</option><option value="KUSTOM">KUSTOM</option></select><input type="text" id="char-face-custom" class="hidden w-full p-2 text-sm ios-input border border-gray-200 dark:border-ios-darkBorder dark:bg-ios-darkInput dark:text-white mt-2 outline-none" placeholder="Ketik wajah..."></div>
+            `;
+
+            if (val === 'Wanita' || val === 'Anak Perempuan') {
+                html += `
+                    <div><label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-2">B. Penutup Kepala</label>
+                    <select id="char-headwear" class="w-full p-2 text-sm border border-gray-200 dark:border-ios-darkBorder ios-input dark:bg-ios-darkInput dark:text-white outline-none" onchange="checkCharCustom(this)"><option value="Khimar Panjang Menutup Dada">Khimar Panjang Menutup Dada</option><option value="Khimar & Cadar/Niqab">Khimar & Cadar/Niqab</option><option value="Bergo Anak">Bergo Anak</option><option value="KUSTOM">KUSTOM</option></select><input type="text" id="char-headwear-custom" class="hidden w-full p-2 text-sm ios-input border border-gray-200 dark:border-ios-darkBorder dark:bg-ios-darkInput dark:text-white mt-2 outline-none" placeholder="Ketik detail..."></div>
+                `;
+            } else {
+                html += `
+                    <div><label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-2">B. Haircut/ Penutup Kepala</label>
+                    <select id="char-headwear" class="w-full p-2 text-sm border border-gray-200 dark:border-ios-darkBorder ios-input dark:bg-ios-darkInput dark:text-white outline-none" onchange="checkCharCustom(this)"><option value="Peci/ Kopiah Hitam">Peci/ Kopiah Hitam</option><option value="Rapi Standar">Rapi Standar</option><option value="Messy Curly">Messy Curly</option><option value="KUSTOM">KUSTOM</option></select><input type="text" id="char-headwear-custom" class="hidden w-full p-2 text-sm ios-input border border-gray-200 dark:border-ios-darkBorder dark:bg-ios-darkInput dark:text-white mt-2 outline-none" placeholder="Ketik detail..."></div>
+                `;
+            }
+
+            html += `
+                <div><label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-2">C. Outfit/ Pakaian</label>
+                <select id="char-outfit" class="w-full p-2 text-sm border border-gray-200 dark:border-ios-darkBorder ios-input dark:bg-ios-darkInput dark:text-white outline-none" onchange="checkCharCustom(this)"><option value="Gamis Longgar (Modest)">Gamis Longgar (Modest)</option><option value="Kemeja Koko">Kemeja Koko</option><option value="Casual Sopan">Casual Sopan</option><option value="KUSTOM">KUSTOM</option></select><input type="text" id="char-outfit-custom" class="hidden w-full p-2 text-sm ios-input border border-gray-200 dark:border-ios-darkBorder dark:bg-ios-darkInput dark:text-white mt-2 outline-none" placeholder="Ketik outfit..."></div>
+                
+                <div><label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-2">D. Aksesoris</label>
+                <select id="char-accessories" class="w-full p-2 text-sm border border-gray-200 dark:border-ios-darkBorder ios-input dark:bg-ios-darkInput dark:text-white outline-none" onchange="checkCharCustom(this)"><option value="Tanpa Aksesoris">Tanpa Aksesoris</option><option value="Kacamata Bulat">Kacamata Bulat</option><option value="Membawa Buku">Membawa Buku</option><option value="KUSTOM">KUSTOM</option></select><input type="text" id="char-accessories-custom" class="hidden w-full p-2 text-sm ios-input border border-gray-200 dark:border-ios-darkBorder dark:bg-ios-darkInput dark:text-white mt-2 outline-none" placeholder="Ketik aksesoris..."></div>
+            `;
+            fields.innerHTML = html;
+        }
+
+        window.checkCharCustom = function(selectEl) {
+            const customInput = document.getElementById(selectEl.id + '-custom');
+            if(customInput) {
+                if(selectEl.value === 'KUSTOM') {
+                    customInput.classList.remove('hidden');
+                } else {
+                    customInput.classList.add('hidden');
+                }
+            }
+        }
+
+        function getSettingValue(baseId) {
+            const customInput = document.getElementById(baseId + '-custom');
+            const selectEl = document.getElementById(baseId);
+            if (!selectEl) return "";
+            if (customInput && !customInput.classList.contains('hidden') && customInput.value.trim() !== "") {
+                return customInput.value;
+            }
+            return selectEl.value;
+        }
+        
+        function getFullPaletteDetails(paletteName) {
+            if (colorPalettesDetails[paletteName]) {
+                return colorPalettesDetails[paletteName];
+            }
+            return paletteName;
+        }
+
+        function getCharacterDetailsString() {
+            const charType = getSettingValue('set-character');
+            if (charType === 'Auto-Set by AI' || charType === 'KUSTOM' || charType === 'Tanpa Karakter' || charType === "") {
+                return `* KARAKTER UTAMA:\n\t* GENDER: Dinamis\n\t* WAJAH: FACELESS, NO EYES\n\t* HAIRCUT/ PENUTUP KEPALA: Dinamis\n\t* OUTFIT: Dinamis\n\t* AKSESORIS: Dinamis`;
+            }
+            
+            let headLbl = (charType === 'Wanita' || charType === 'Anak Perempuan') ? 'KHIMAR/ PENUTUP KEPALA' : 'HAIRCUT/ PENUTUP KEPALA';
+            
+            return `* KARAKTER UTAMA:\n\t* GENDER: ${charType}\n\t* WAJAH: FACELESS, NO EYES (${getSettingValue('char-face')})\n\t* ${headLbl}: ${getSettingValue('char-headwear')}\n\t* OUTFIT: ${getSettingValue('char-outfit')}\n\t* AKSESORIS: ${getSettingValue('char-accessories')}`;
+        }
+
+        function applySmartSetting(elementId, value) {
+            if (!value) return;
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            
+            let found = false;
+            const lowerValue = value.toLowerCase().trim();
+            
+            for (let i = 0; i < el.options.length; i++) {
+                const optVal = el.options[i].value.toLowerCase();
+                if (optVal === 'auto-set by ai' || optVal === 'kustom') continue;
+                
+                if (optVal.includes(lowerValue) || lowerValue.includes(optVal)) {
+                    el.selectedIndex = i;
+                    found = true;
+                    break;
+                }
+            }
+            
+            if (!found) { 
+                for (let i = 0; i < el.options.length; i++) {
+                    if (el.options[i].value === 'KUSTOM') {
+                        el.selectedIndex = i;
+                        break;
+                    }
+                }
+                const customInput = document.getElementById(elementId + '-custom');
+                if (customInput) {
+                    customInput.value = value;
+                    customInput.classList.remove('hidden');
+                }
+            } else {
+                const customInput = document.getElementById(elementId + '-custom');
+                if (customInput) {
+                    customInput.classList.add('hidden');
+                    customInput.value = '';
+                }
+            }
+        }
+
+        function resetSettings() {
+            const selects = ['set-style', 'set-font-header', 'set-font-body', 'set-texteffect-header', 'set-texteffect-body', 'set-alignment', 'set-ratio', 'set-composition', 'set-bodyformat', 'set-palette', 'set-character', 'set-patch-footer', 'set-copywriting', 'set-hook', 'set-language-style'];
+            selects.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) { el.selectedIndex = 0; handleKustom(el); }
+            });
+            document.getElementById('set-ratio').value = '3:4'; 
+            document.getElementById('set-slide-count').value = '7';
+            document.getElementById('set-pt-header').value = '';
+            document.getElementById('set-pt-body').value = '';
+            document.getElementById('set-pt-footer').value = '';
+            document.getElementById('set-watermark-logos').value = 'Instagram, Threads';
+            document.getElementById('set-watermark-username').value = '';
+            document.getElementById('set-negative-prompt').value = 'APA SAJA YANG BERKAITAN DENGAN MATA, BAIK ITU TITIK MATA, GARIS MATA, EKSPRESI MATA, BAIK ITU PADA MANUSIA, PADA HEWAN, PADA BINATANG, PADA BURUNG, PADA GAJAH, PADA UNTA, PADA BONEKA, PADA BONEKA BERUANG, PADA PATUNG, DLL';
+            handleCharacterChange(document.getElementById('set-character'));
+            showToast("Settings Reset");
+        }
+
+        async function autoSetSettings() {
+            const topic = document.getElementById('input-topic').value.trim();
+            const instructions = document.getElementById('input-instructions').value.trim();
+
+            if (!topic && !instructions) {
+                showToast("❌ Gagal: Harap isi Topik atau Instruksi terlebih dahulu!");
+                return;
+            }
+
+            showToast("⏳ AI sedang menganalisis input Anda... Mohon tunggu.");
+            
+            const btn = document.getElementById('btn-auto-set');
+            let originalText = "Auto-Set AI";
+            if (btn) {
+                originalText = btn.innerHTML;
+                btn.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> Berpikir...`;
+                btn.disabled = true;
+            }
+
+            try {
+                const promptText = `Anda adalah AI Art Director jenius. Baca input user dan ekstrak ke dalam konfigurasi JSON.
+TOPIK: "${topic}"
+INSTRUKSI: "${instructions}"
+
+ANALISIS KEBUTUHAN:
+1. Jika user meminta hal spesifik (contoh rasio 16:9, watermark @katasirah, font Anton), KEMBALIKAN NILAI ITU UTUH.
+2. Jika tidak eksplisit, pilihkan yang terbaik.
+
+KEMBALIKAN HANYA ARRAY JSON [ { ... } ]. DILARANG MENYERTAKAN TEKS LAIN.`;
+
+                const schemaProps = {
+                    "jumlah_slide": { "type": "STRING", "description": "Angka saja, misal 7" },
+                    "aspect_ratio": { "type": "STRING", "description": "Misal 3:4, 16:9, 1:1, atau nilai spesifik" },
+                    "copywriting_framework": { "type": "STRING" },
+                    "hook_type": { "type": "STRING" },
+                    "language_style": { "type": "STRING" },
+                    "art_style": { "type": "STRING" },
+                    "color_palette": { "type": "STRING" },
+                    "composition": { "type": "STRING" },
+                    "character": { "type": "STRING", "description": "Contoh: Pria Dewasa, Wanita, KUSTOM, dll" },
+                    "character_face": { "type": "STRING" },
+                    "character_headwear": { "type": "STRING" },
+                    "character_outfit": { "type": "STRING" },
+                    "character_accessories": { "type": "STRING" },
+                    "negative_prompt": { "type": "STRING" },
+                    "font_header": { "type": "STRING" },
+                    "effect_header": { "type": "STRING" },
+                    "pt_header": { "type": "STRING" },
+                    "font_body": { "type": "STRING" },
+                    "effect_body": { "type": "STRING" },
+                    "pt_body": { "type": "STRING" },
+                    "body_format": { "type": "STRING" },
+                    "alignment": { "type": "STRING" },
+                    "patch_footer": { "type": "STRING" },
+                    "pt_footer": { "type": "STRING" },
+                    "watermark_logos": { "type": "STRING" },
+                    "watermark_username": { "type": "STRING" }
+                };
+
+                const result = await callGeminiAPI(promptText, schemaProps);
+                if (result && result.length > 0) {
+                    const config = result[0];
+                    
+                    if(config.jumlah_slide) document.getElementById('set-slide-count').value = config.jumlah_slide.replace(/[^0-9]/g, '') || 7;
+                    
+                    applySmartSetting('set-ratio', config.aspect_ratio);
+                    applySmartSetting('set-copywriting', config.copywriting_framework);
+                    applySmartSetting('set-hook', config.hook_type);
+                    applySmartSetting('set-language-style', config.language_style);
+                    
+                    applySmartSetting('set-style', config.art_style);
+                    applySmartSetting('set-palette', config.color_palette);
+                    applySmartSetting('set-composition', config.composition);
+                    
+                    applySmartSetting('set-character', config.character);
+                    
+                    setTimeout(() => {
+                        if (config.character_face) applySmartSetting('char-face', config.character_face);
+                        if (config.character_headwear) applySmartSetting('char-headwear', config.character_headwear);
+                        if (config.character_outfit) applySmartSetting('char-outfit', config.character_outfit);
+                        if (config.character_accessories) applySmartSetting('char-accessories', config.character_accessories);
+                    }, 100);
+
+                    if (config.negative_prompt) document.getElementById('set-negative-prompt').value = config.negative_prompt;
+                    
+                    applySmartSetting('set-font-header', config.font_header);
+                    applySmartSetting('set-texteffect-header', config.effect_header);
+                    if (config.pt_header) document.getElementById('set-pt-header').value = config.pt_header.replace(/[^0-9]/g, '');
+                    
+                    applySmartSetting('set-font-body', config.font_body);
+                    applySmartSetting('set-texteffect-body', config.effect_body);
+                    if (config.pt_body) document.getElementById('set-pt-body').value = config.pt_body.replace(/[^0-9]/g, '');
+                    
+                    applySmartSetting('set-bodyformat', config.body_format);
+                    applySmartSetting('set-alignment', config.alignment);
+                    
+                    applySmartSetting('set-patch-footer', config.patch_footer);
+                    if (config.pt_footer) document.getElementById('set-pt-footer').value = config.pt_footer.replace(/[^0-9]/g, '');
+                    
+                    if (config.watermark_logos) document.getElementById('set-watermark-logos').value = config.watermark_logos;
+                    if (config.watermark_username) document.getElementById('set-watermark-username').value = config.watermark_username;
+                    
+                    showToast("✅ AI Auto-Set Berhasil!");
+                    
+                    const setContent = document.getElementById('setting-content');
+                    if (setContent && !setContent.classList.contains('open')) {
+                        toggleAccordion('setting-content', 'setting-icon');
+                    }
+                }
+            } catch (error) {
+                showToast("❌ Gagal Auto-Set: " + error.message);
+            } finally {
+                if (btn) {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            }
+        }
+
+        async function callGeminiAPI(prompt, schemaProperties, retries = 3) {
+            const apiKeyInput = document.getElementById('gemini-api-key').value.trim();
+            if (apiKeyInput) {
+                localStorage.setItem('imapro_gemini_key', apiKeyInput);
+            }
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKeyInput}`;
+
+            const payload = {
+                contents: [{ role: "user", parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: schemaProperties
+                        }
+                    }
+                }
+            };
+
+            let delay = 1000;
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await response.json();
+                    
+                    if (result.error) {
+                        if (result.error.code === 429 && i < retries - 1) {
+                            await new Promise(res => setTimeout(res, delay));
+                            delay *= 2;
+                            continue;
+                        }
+                        throw new Error(result.error.message || "Gagal dari API Gemini.");
+                    }
+
+                    if (result.candidates && result.candidates.length > 0) {
+                        let jsonText = result.candidates[0].content.parts[0].text;
+                        jsonText = jsonText.replace(/^```json/im, '').replace(/^```/im, '').trim();
+                        if(jsonText.endsWith('```')) {
+                            jsonText = jsonText.slice(0, -3).trim();
+                        }
+                        return JSON.parse(jsonText);
+                    }
+                    throw new Error("Gagal mendapatkan respons valid dari AI LLM.");
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // --- GENERATION ENGINE ---
+        async function handleGenerate() {
+            const topic = document.getElementById('input-topic').value.trim();
+            const instructions = document.getElementById('input-instructions').value.trim();
+            
+            if (!topic) {
+                showToast("❌ Harap isi topik atau materi pada Kartu Input.");
+                return;
+            }
+
+            currentTopicTemp = topic;
+            currentOutputBlocks = []; 
+            
+            const container = document.getElementById('output-container');
+            container.innerHTML = `<div class="flex flex-col items-center justify-center p-10 gap-5">
+                <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-t-2 border-[#007AFF]"></div>
+                <p class="text-sm font-bold text-gray-600 dark:text-gray-400 animate-pulse text-center">AI sedang meracik Copywriting & Visual Prompt secara spesifik...<br><span class="text-xs font-normal text-gray-400">Mohon tunggu beberapa detik.</span></p>
+            </div>`;
+            
+            try {
+                if (currentMode === 'A') {
+                    await generateModeA(topic, instructions);
+                } else {
+                    await generateModeB(topic, instructions);
+                }
+                
+                const outContent = document.getElementById('output-wrapper');
+                if(outContent && !outContent.classList.contains('open')) {
+                    toggleAccordion('output-wrapper', 'output-icon');
+                }
+            } catch(error) {
+                container.innerHTML = `<div class="p-8 text-center text-red-500 font-bold bg-red-50 dark:bg-red-900/20 rounded-2xl border border-red-100 dark:border-red-900/30">Terjadi Kesalahan:<br><span class="font-normal text-sm">${error.message}</span></div>`;
+            }
+        }
+
+        function createOutputBlockHTML(index, title, content, isFirst) {
+            const id = `out-blk-${Date.now()}-${index}`;
+            const openClass = '';
+            const iconRotate = '';
+            
+            return `
+                <div class="border border-gray-100 dark:border-ios-darkBorder rounded-3xl overflow-hidden bg-white dark:bg-ios-darkPanel mb-5 shadow-sm">
+                    <div class="flex justify-between items-center bg-[#F9F9FB] dark:bg-[#1C1C1E] px-6 py-5 border-b border-gray-100 dark:border-ios-darkBorder">
+                        <button onclick="toggleAccordion('${id}-content', '${id}-icon')" class="flex-grow flex items-center gap-3 text-left font-bold text-sm tracking-wide">
+                            <svg id="${id}-icon" class="w-4 h-4 text-gray-400 transition-transform ${iconRotate}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                            ${title}
+                        </button>
+                        <div class="flex gap-2">
+                            <button onclick="copyText(this, ${index})" class="px-4 py-2 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors">Copy</button>
+                            <button onclick="saveBlock(${index})" class="px-4 py-2 text-xs font-bold text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/30 rounded-xl hover:bg-green-100 dark:hover:bg-green-900/50 transition-colors">Save</button>
+                        </div>
+                    </div>
+                    <div id="${id}-content" class="accordion-content ${openClass} px-5 py-0">
+                        <div class="py-5 text-sm font-mono text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">${content}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function generateModeA(topic, instructions) {
+            const langStyle = getSettingValue('set-language-style');
+            const appliedLang = langStyle === 'Auto-Set by AI' ? 'Feynman Muslim (edukatif, solutif, gaya membumi)' : langStyle;
+
+            const promptText = `Anda adalah Content Strategist Islami. Berikan 5 ide konten unik (beragam angle yang edukatif, solutif) untuk audiens awam dengan topik: "${topic}".
+Instruksi Tambahan (jika ada): "${instructions}"
+Gunakan gaya bahasa: ${appliedLang}
+Kembalikan wajib dalam format JSON array sesuai skema yang diminta.`;
+
+            const schemaProps = {
+                "ide_ke": { "type": "INTEGER" },
+                "judul_hook": { "type": "STRING" },
+                "angle_penjelasan": { "type": "STRING" },
+                "dalil_terkait": { "type": "STRING" },
+                "rekomendasi_visual": { "type": "STRING" }
+            };
+
+            const ideasData = await callGeminiAPI(promptText, schemaProps);
+            
+            let html = "";
+            for (let i = 0; i < ideasData.length; i++) {
+                const idea = ideasData[i];
+                const title = `Ide Konten #${idea.ide_ke}: ${idea.judul_hook}`;
+                const content = `[IDE KONTEN #${idea.ide_ke}]\nTopik Utama: ${topic}\nAngle Pembahasan: ${idea.angle_penjelasan}\nJudul Hook: "${idea.judul_hook}"\nDalil/Referensi: ${idea.dalil_terkait}\nVisual Rekomendasi: ${idea.rekomendasi_visual}`;
+                
+                currentOutputBlocks.push({ title, content });
+                html += createOutputBlockHTML(i, title, content, false);
+            }
+            document.getElementById('output-container').innerHTML = html;
+        }
+
+        async function generateModeB(topic, instructions) {
+            let slides = parseInt(document.getElementById('set-slide-count').value);
+            if(isNaN(slides) || slides < 2) slides = 2; 
+
+            let customSlides = [];
+            const slideCheckRegex = /slide\s*\d+/i;
+            if (slideCheckRegex.test(topic)) {
+                const slideSplitRegex = /(?=(?:^|\n)\s*\[?#?\s*slide\s*\d+\]?)/i;
+                const parts = topic.split(slideSplitRegex);
+                parts.forEach(p => {
+                    const cleanPart = p.trim();
+                    if (/^\[?#?\s*slide\s*\d+\]?/i.test(cleanPart)) {
+                        customSlides.push(cleanPart.replace(/^\[?#?\s*slide\s*\d+\]?[\s:\-\.]*/i, '').trim());
+                    } else if (customSlides.length === 0 && cleanPart) {
+                        instructions = (instructions ? instructions + "\n" : "") + "Info tambahan: " + cleanPart;
+                    }
+                });
+            }
+            
+            const isCustomScript = customSlides.length > 0;
+            if (isCustomScript) {
+                slides = customSlides.length;
+            }
+            
+            const style = getSettingValue('set-style');
+            const fontHeader = getSettingValue('set-font-header');
+            const effectHeader = getSettingValue('set-texteffect-header');
+            const fontBody = getSettingValue('set-font-body');
+            const effectBody = getSettingValue('set-texteffect-body');
+            
+            const alignment = getSettingValue('set-alignment');
+            const ratio = getSettingValue('set-ratio');
+            const comp = getSettingValue('set-composition');
+            const bodyFmt = getSettingValue('set-bodyformat');
+            
+            const rawPalette = getSettingValue('set-palette');
+            const paletteExpanded = getFullPaletteDetails(rawPalette);
+            
+            const patchFooter = getSettingValue('set-patch-footer');
+            const copyfw = getSettingValue('set-copywriting');
+            const hookType = getSettingValue('set-hook');
+            const langStyle = getSettingValue('set-language-style');
+            const negativePrompt = document.getElementById('set-negative-prompt').value.trim();
+            
+            const ptHead = document.getElementById('set-pt-header').value || '60';
+            const ptBody = document.getElementById('set-pt-body').value || '40';
+            const ptFoot = document.getElementById('set-pt-footer').value || '20';
+            
+            const rawLogos = document.getElementById('set-watermark-logos').value || 'Instagram, Threads';
+            const wtLogos = rawLogos.split(',').map(l => `[minimalist monochrome vector ${l.trim().toLowerCase()} logo icon]`).join(' ');
+            const wtUser = document.getElementById('set-watermark-username').value || '@username';
+            
+            const charDetails = getCharacterDetailsString();
+
+            let fwText = copyfw === 'Auto-Set by AI' ? 'AIDA (Attention, Interest, Desire, Action)' : copyfw;
+            let appliedLang = langStyle === 'Auto-Set by AI' ? 'Feynman Muslim (jelaskan konsep se-sederhana mungkin, tapi sentuh nurani dengan nilai Islam/Tauhid)' : langStyle;
+            
+            let hookInstruction = "";
+            if (hookType !== 'Auto-Set by AI' && hookType !== 'KUSTOM' && hookType) {
+                hookInstruction = `Terapkan tipe Hook: ${hookType}. (${hookDetails[hookType] || 'Pancing penasaran'}).`;
+            } else if (hookType === 'KUSTOM') {
+                hookInstruction = `Terapkan arahan hook custom ini: ${document.getElementById('set-hook-custom').value}`;
+            }
+
+            let slidesData = [];
+
+            if (isCustomScript) {
+                // MANUAL PARSING
+                for (let i = 0; i < slides; i++) {
+                    slidesData.push({
+                        slide_number: i + 1,
+                        header: "",
+                        body: customSlides[i], 
+                        image_prompt: `[Prompt komprehensif bahasa Inggris untuk AI Image Generator. Masterpiece, highly detailed, faceless no eyes, gunakan palet ${rawPalette}. Seamless floating text concept.]`
+                    });
+                }
+            } else {
+                // FULL AUTO-GENERATE VIA GEMINI AI
+                const promptText = `Anda adalah Copywriter Edukasi Islam kelas dunia & Master AI Image Prompter (Midjourney/DALL-E).
+Buatkan naskah spesifik untuk carousel Instagram sebanyak tepat ${slides} slide.
+Topik: "${topic}"
+Instruksi Tambahan: "${instructions}"
+Alur Copywriting: ${fwText}
+Arahan Khusus Slide 1: ${hookInstruction}
+
+ATURAN NASKAH TEKS KETAT:
+1. Gaya bahasa: ${appliedLang}. Sesuaikan seluruh pemilihan kata, frasa, dan nada bicara dengan gaya bahasa ini!
+2. Gunakan Sentence case. Jangan gunakan AUTO CAPITALIZE pada Header atau Body.
+3. SLIDE 1 (HOOK): WAJIB berupa 1 kalimat singkat menohok memancing emosi (sebagai 'header'). Isian 'body' di slide 1 HARUS berupa string kosong atau maksimal 1 kalimat amat pendek. DILARANG Keras menulis paragraf panjang di Slide 1.
+4. SLIDE 2 s.d ${slides - 1}: Pecah materi secara lega, maksimal 2 kalimat per slide. DILARANG KERAS menyertakan istilah/label teknis (seperti "Attention", "Interest", "Problem") ke dalam naskah!
+5. SLIDE TERAKHIR (Slide ${slides}): Wajib berisi kalimat penutup dan CTA (FLKS: Follow, Like, Komen, Share, Save) yang disesuaikan secara natural, bukan kaku.
+
+ATURAN IMAGE PROMPT:
+1. Buat 'image_prompt' dalam Bahasa Inggris yang sangat rinci.
+2. Art Style: ${style} dan Palet Warna: ${rawPalette}.
+3. SETIAP prompt WAJIB diakhiri dengan instruksi absolut ini: "Faceless no eyes, aspect ratio ${ratio}, seamless floating text concept, full bleed edge-to-edge background, abundant 140px negative margin space at all borders for seamless text insertion."`;
+
+                const schemaProps = {
+                    "slide_number": { "type": "INTEGER" },
+                    "image_prompt": { "type": "STRING", "description": "Prompt gambar AI bahasa inggris mendetail" },
+                    "header": { "type": "STRING", "description": "Judul/Teks utama tebal (Sentence case, BUKAN ALL CAPS)" },
+                    "body": { "type": "STRING", "description": "Teks penjelasan kecil (Kosongkan/Sangat ringkas untuk slide 1)" }
+                };
+
+                slidesData = await callGeminiAPI(promptText, schemaProps);
+                if (slidesData.length < slides) slides = slidesData.length;
+            }
+
+            let html = "";
+            const materiKonten = isCustomScript ? "Naskah Kustom (Ikuti Ketat)" : topic.toUpperCase();
+
+            // --- SLIDE 1 (HOOK & GLOBAL CONFIG) ---
+            const s1Data = slidesData[0];
+            const s1Title = `[Kartu 1] - Global Config & Slide 1 (Visual Hook)`;
+            
+            let s1Naskah = "";
+            if (isCustomScript) {
+                s1Naskah = `* NASKAH (CUSTOM SCRIPT DIMASUKKAN USER):\n\t${s1Data.body.replace(/\n/g, '\n\t')}\n\t* FOOTER: ${wtLogos} ${wtUser} | 1/${slides}`;
+            } else {
+                s1Naskah = `* NASKAH:\n\t* HEADER: ${s1Data.header}\n${s1Data.body ? `\t* SUB-HEADER: ${s1Data.body}\n` : ''}\t* FOOTER: ${wtLogos} ${wtUser} | 1/${slides}`;
+            }
+
+            const s1Content = `@createimage
+[GLOBAL CONFIGURATION]
+* OPERATION MODE: MODE B
+* TOPIK KONTEN: ${materiKonten}
+* STYLE ART: ${style}
+* RATIO: ${ratio}
+* KOMPOSISI: ${comp}
+* ALUR COPYWRITING: ${fwText}
+* GAYA BAHASA: ${appliedLang}
+* TYPOGRAPHY SETTINGS
+\t* HEADER: Font ${fontHeader} | Efek: ${effectHeader} | Ukuran: ${ptHead}pt
+\t* BODY: Font ${fontBody} | Efek: ${effectBody} | Ukuran: ${ptBody}pt | Align: ${alignment} | Format: ${bodyFmt}
+\t* FOOTER: Patch ${patchFooter} | Ukuran: ${ptFoot}pt
+* PALET WARNA (STRICT): ${paletteExpanded}
+* NEGATIVE PROMPT: ${negativePrompt}
+* STRICT TEXT RULES (ATURAN MUTLAK KANVAS):
+\t1. NO TECHNICAL LABELS: DILARANG KERAS merender nama tahapan framework (seperti "Attention", "Interest", "Problem", dll) ke dalam gambar visual. Render murni naskah teks edukasinya saja.
+\t2. SEAMLESS/ FLOATING TEXT: Teks HARUS menyatu natural di area negative space background. DILARANG menggunakan text-box padat, pita nama, papan kertas robek, atau blok frame kaku di belakang teks.
+\t3. BREATHABLE LAYOUT: Area teks tidak boleh terasa sempit. Pecah line teks agar lega.
+\t4. FULL BLEED EDGE-TO-EDGE: Gambar HARUS menyentuh tepian kanvas 100%. DILARANG menambahkan border pinggiran gambar/ frame list foto.
+\t5. TEXT MARGIN 140PX: Selalu sediakan ruang kosong Maya sebesar 140px di keempat sisi (Atas, Bawah, Kiri, Kanan) KHUSUS untuk teks. JANGAN JADIKAN RUANG INI SEBAGAI BORDER VISUAL.
+${charDetails}
+
+[SLIDE 1] (VISUAL HOOK AWAL)
+* SPECS: Aspect Ratio ${ratio}, FULL BLEED EDGE-TO-EDGE, Invisible Text Margin 140px.
+* STRICT RULE SLIDE 1: DILARANG KERAS MEMBUAT TEKS PARAGRAF BODY. SLIDE 1 ADALAH COVER HOOK. HANYA RENDER TEKS DARI BAGIAN HEADER/SUB-HEADER SAJA DENGAN FONT BESAR.
+* GEN AI PROMPT (VISUAL): ${s1Data.image_prompt}
+${s1Naskah}
+Make the aspect ratio ${ratio}`;
+            
+            currentOutputBlocks.push({ title: s1Title, content: s1Content });
+            html += createOutputBlockHTML(0, s1Title, s1Content, false);
+
+            // --- SLIDE 2 to N ---
+            for(let i = 1; i < slides; i++) {
+                const sData = slidesData[i];
+                const slideNum = i + 1;
+                const isLast = slideNum === slides;
+                const sTitle = `[Kartu ${slideNum}] - Slide ${slideNum} ${isLast ? '(CTA & FLKS)' : ''}`;
+
+                let siNaskah = "";
+                if (isCustomScript) {
+                    siNaskah = `* NASKAH (CUSTOM SCRIPT):\n\t${sData.body.replace(/\n/g, '\n\t')}\n\t* FOOTER: ${wtLogos} ${wtUser} | ${slideNum}/${slides}`;
+                } else {
+                    siNaskah = `* NASKAH:\n\t* HEADER: ${sData.header}\n\t* BODY: ${sData.body}\n\t* FOOTER: ${wtLogos} ${wtUser} | ${slideNum}/${slides}`;
+                }
+
+                const sContent = `@createimage
+[SLIDE ${slideNum}] ${isLast ? ' - SLIDE PENUTUP (CALL TO ACTION / FLKS)' : ''}
+* SPECS: Aspect Ratio ${ratio}, FULL BLEED EDGE-TO-EDGE, Invisible Text Margin 140px.
+* GEN AI PROMPT (VISUAL): ${sData.image_prompt}
+${siNaskah}
+Make the aspect ratio ${ratio}`;
+                
+                currentOutputBlocks.push({ title: sTitle, content: sContent });
+                html += createOutputBlockHTML(i, sTitle, sContent, false);
+            }
+
+            // --- CAPTION ---
+            const capTitle = `[Kartu ${slides + 1}] - Caption Sosmed`;
+            let capContent = "";
+
+            if(!isCustomScript) {
+                 const capPrompt = `Buatkan caption Instagram edukatif ringkas bergaya santai tapi sopan untuk topik "${topic}". Maksimalkan 350 huruf. Sertakan emoji dan 4-6 hashtag relevan. Jangan sertakan tag [CAPTION].`;
+                 const capSchema = { "caption": { "type": "STRING" } };
+                 const capRes = await callGeminiAPI(capPrompt, capSchema);
+                 capContent = capRes[0].caption;
+            } else {
+                 capContent = `Ringkasan materi "${topic}" bergaya Feynman Muslim. Penjelasan di-breakdown dengan mudah, menyentuh hati, dan mengajak audiens pada ketaatan.\n\n#edukasi #dakwahvisual #islamicreminder #muhasabah #${topic.replace(/\s+/g, '')}`;
+            }
+            
+            currentOutputBlocks.push({ title: capTitle, content: capContent });
+            html += createOutputBlockHTML(slides, capTitle, capContent, false);
+
+            document.getElementById('output-container').innerHTML = html;
+        }
+
+        // --- COPY & SAVE LOGIC ---
+        async function copyText(btn, index) {
+            try {
+                const text = currentOutputBlocks[index].content;
+                await navigator.clipboard.writeText(text);
+                showToast(`Block ${index + 1} Copied!`);
+            } catch (err) {
+                const textArea = document.createElement("textarea");
+                textArea.value = currentOutputBlocks[index].content;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try { document.execCommand('copy'); showToast(`Block ${index + 1} Copied (Fallback)!`); } catch (e) { }
+                document.body.removeChild(textArea);
+            }
+        }
+
+        async function copyAllBlocks() {
+            if (currentOutputBlocks.length === 0) return;
+            const fullText = currentOutputBlocks.map(b => b.content).join('\n\n---\n\n');
+            try {
+                await navigator.clipboard.writeText(fullText);
+                showToast("All Blocks Copied!");
+            } catch (err) {
+                 const textArea = document.createElement("textarea");
+                textArea.value = fullText;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try { document.execCommand('copy'); showToast(`All Blocks Copied (Fallback)!`); } catch (e) { }
+                document.body.removeChild(textArea);
+            }
+        }
+
+        function saveBlock(index) {
+            const block = currentOutputBlocks[index];
+            const bundle = {
+                id: Date.now(),
+                title: `Single Save: ${block.title} - ${currentTopicTemp}`,
+                blocks: [{ ...block, image: null }]
+            };
+            savedData[currentMode].push(bundle);
+            saveToLocal();
+            renderSaved();
+            showToast(`Block Saved to Mode ${currentMode}!`);
+        }
+
+        function saveAllBlocks() {
+            if (currentOutputBlocks.length === 0) return;
+            
+            const bundle = {
+                id: Date.now(),
+                title: `${currentTopicTemp || 'Untitled'} (${currentOutputBlocks.length} Blocks)`,
+                blocks: currentOutputBlocks.map(b => ({ ...b, image: null }))
+            };
+            
+            savedData[currentMode].push(bundle);
+            saveToLocal();
+            renderSaved();
+            showToast(`Group Saved to Mode ${currentMode}!`);
+            
+            const savedWrapper = document.getElementById('saved-wrapper');
+            if(savedWrapper && !savedWrapper.classList.contains('open')) {
+                toggleAccordion('saved-wrapper', 'saved-icon');
+            }
+            switchSavedTab(currentMode);
+        }
+
+        function saveToLocal() {
+            localStorage.setItem('imapro_saved', JSON.stringify(savedData));
+        }
+
+        function switchSavedTab(mode) {
+            currentSavedTab = mode;
+            const tabA = document.getElementById('tab-saved-a');
+            const tabB = document.getElementById('tab-saved-b');
+            
+            if (mode === 'A') {
+                tabA.className = 'px-6 py-3 text-sm font-bold border-b-2 border-[#007AFF] text-[#007AFF] transition-colors';
+                tabB.className = 'px-6 py-3 text-sm font-bold border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors';
+            } else {
+                tabB.className = 'px-6 py-3 text-sm font-bold border-b-2 border-[#007AFF] text-[#007AFF] transition-colors';
+                tabA.className = 'px-6 py-3 text-sm font-bold border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors';
+            }
+            renderSaved();
+        }
+
+        function renderSaved() {
+            const container = document.getElementById('saved-container');
+            if (!container) return;
+            container.innerHTML = "";
+            
+            const items = savedData[currentSavedTab];
+            if (items.length === 0) {
+                container.innerHTML = `<p class="text-sm text-gray-400 text-center py-8 font-medium">Belum ada data tersimpan di Mode ${currentSavedTab}.</p>`;
+                return;
+            }
+
+            items.forEach((bundle, bIdx) => {
+                const bundleId = `bundle-${bundle.id}`;
+                
+                let cardsHtml = bundle.blocks.map((blk, i) => {
+                    const blockId = `${bundleId}-blk-${i}`;
+                    return `
+                    <div class="bg-white dark:bg-ios-darkPanel border border-gray-100 dark:border-ios-darkBorder rounded-2xl p-6 mb-4 shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="font-bold text-sm tracking-wide">${blk.title}</span>
+                            <div class="flex gap-2">
+                                <button onclick="copySavedText('${blockId}-text')" class="p-2 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors" title="Copy"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg></button>
+                                <button onclick="enableEdit('${blockId}-text', ${bIdx}, ${i})" class="p-2 text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/30 rounded-xl hover:bg-orange-100 dark:hover:bg-orange-900/50 transition-colors" title="Edit Teks"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg></button>
+                                <label class="cursor-pointer p-2 text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/30 rounded-xl hover:bg-green-100 dark:hover:bg-green-900/50 transition-colors" title="Upload Gambar Hasil">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                    <input type="file" accept="image/*" class="hidden" onchange="uploadSavedImg(${bIdx}, ${i}, this)">
+                                </label>
+                            </div>
+                        </div>
+                        <textarea id="${blockId}-text" class="w-full p-4 text-sm font-mono border border-gray-200 dark:border-[#3A3A3C] rounded-xl bg-[#F9F9FB] dark:bg-ios-darkInput outline-none focus:ring-2 focus:ring-[#007AFF] focus:bg-white dark:focus:bg-[#1C1C1E] resize-y transition-colors leading-relaxed" rows="5" readonly onblur="saveEditedText(${bIdx}, ${i}, this.value)">${blk.content}</textarea>
+                        
+                        ${blk.image ? `
+                        <div class="mt-5 relative bg-[#F5F5F7] dark:bg-[#1A1A1C] rounded-xl overflow-hidden flex justify-center border border-gray-100 dark:border-ios-darkBorder p-2">
+                            <img src="${blk.image}" class="w-full h-auto object-contain max-h-[500px] rounded-lg">
+                            <button onclick="removeImg(${bIdx}, ${i})" class="absolute top-4 right-4 p-2 bg-white dark:bg-[#2C2C2E] text-red-500 rounded-full shadow-lg hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>
+                        </div>
+                        ` : ''}
+                    </div>
+                    `;
+                }).join('');
+
+                container.innerHTML += `
+                <div class="border border-gray-100 dark:border-ios-darkBorder rounded-3xl overflow-hidden bg-[#F9F9FB] dark:bg-[#1A1A1C] mb-5 shadow-sm">
+                    <div class="flex justify-between items-center px-6 py-5 border-b border-gray-100 dark:border-ios-darkBorder bg-white dark:bg-[#1C1C1E]">
+                        <button onclick="toggleAccordion('${bundleId}-content', '${bundleId}-icon')" class="flex-grow flex items-center gap-3 text-left font-bold text-sm tracking-wide">
+                            <svg id="${bundleId}-icon" class="w-4 h-4 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                            ${bundle.title}
+                        </button>
+                        <div class="flex gap-2">
+                            <button onclick="copyGroup(${bIdx})" class="px-4 py-2 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors">Copy Group</button>
+                            <button onclick="deleteGroup(${bIdx})" class="px-4 py-2 text-xs font-bold text-red-500 dark:text-red-400 bg-red-50 dark:bg-red-900/30 rounded-xl hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors">Delete</button>
+                        </div>
+                    </div>
+                    <div id="${bundleId}-content" class="accordion-content px-6 py-0">
+                        <div class="py-5">
+                            ${cardsHtml}
+                        </div>
+                    </div>
+                </div>
+                `;
+            });
+        }
+
+        async function copySavedText(elementId) {
+            const el = document.getElementById(elementId);
+            if(!el) return;
+            try {
+                await navigator.clipboard.writeText(el.value);
+                showToast("Text Copied!");
+            } catch(e) {
+                el.select();
+                document.execCommand('copy');
+                showToast("Text Copied (Fallback)!");
+            }
+        }
+
+        async function copyGroup(bIdx) {
+            const bundle = savedData[currentSavedTab][bIdx];
+            const text = bundle.blocks.map(b => b.content).join('\n\n---\n\n');
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast("Group Copied!");
+            } catch(e) {
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast("Group Copied (Fallback)!");
+            }
+        }
+
+        function deleteGroup(bIdx) {
+            // Hilangkan fungsi confirm() karena diblokir oleh iframe
+            savedData[currentSavedTab].splice(bIdx, 1);
+            saveToLocal();
+            renderSaved();
+            showToast("Group Deleted");
+        }
+
+        function enableEdit(elementId, bIdx, i) {
+            const el = document.getElementById(elementId);
+            if(!el) return;
+            el.removeAttribute('readonly');
+            el.focus();
+            showToast("Mode Edit Aktif (Klik di luar kotak untuk simpan)");
+        }
+
+        function saveEditedText(bIdx, i, newVal) {
+            savedData[currentSavedTab][bIdx].blocks[i].content = newVal;
+            saveToLocal();
+            renderSaved(); 
+            showToast("Teks Diperbarui!");
+        }
+
+        function uploadSavedImg(bIdx, i, input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    savedData[currentSavedTab][bIdx].blocks[i].image = e.target.result;
+                    saveToLocal();
+                    renderSaved();
+                    showToast("Gambar Diunggah!");
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeImg(bIdx, i) {
+            savedData[currentSavedTab][bIdx].blocks[i].image = null;
+            saveToLocal();
+            renderSaved();
+            showToast("Gambar Dihapus");
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(savedData);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            const exportFileDefaultName = 'imapro_data.json';
+            
+            let linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            showToast("Data Diekspor!");
+        }
+
+        function importData(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    try {
+                        const importedData = JSON.parse(e.target.result);
+                        if(importedData.A && importedData.B) {
+                            savedData.A = [...importedData.A, ...savedData.A];
+                            savedData.B = [...importedData.B, ...savedData.B];
+                            saveToLocal();
+                            renderSaved();
+                            showToast("Data Berhasil Diimpor & Digabungkan!");
+                        } else {
+                            showToast("❌ Format JSON tidak valid untuk imapro.");
+                        }
+                    } catch(err) {
+                        showToast("❌ Gagal membaca file JSON.");
+                    }
+                };
+                reader.readAsText(input.files[0]);
+            }
+        }
+    </script>
+</body>
+</html>
